@@ -1,0 +1,90 @@
+blueprint:
+  name: "Kameraposti: ilmoita, kun kamera näkee eläimen"
+  description: >
+    Lähettää puhelimeen ilmoituksen ja kuvan, kun Kamerapostin kamera tunnistaa valitsemasi lajin,
+    ihmisen tai ajoneuvon. Samasta kuvasta tulee yksi ilmoitus lajia kohden.
+  domain: automation
+  source_url: https://github.com/Steelo-0/kameraposti-fi-home-assistant/blob/main/blueprints/automation/kameraposti_fi/ilmoita_havainnosta.yaml
+  input:
+    puhelin:
+      name: Puhelin
+      description: Laite, jossa on Home Assistant -sovellus.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    kamerat:
+      name: Kamerat
+      description: Jätä tyhjäksi, niin kaikki kamerat ovat mukana.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: kameraposti_fi
+              model: Riistakamera
+    lajit:
+      name: Mistä ilmoitetaan
+      description: >
+        Jätä tyhjäksi, niin kaikista havainnoista ilmoitetaan. "Kaikki eläimet" kattaa myös lajit,
+        joita listassa ei ole.
+      default: []
+      selector:
+        select:
+          multiple: true
+          options:
+            - { label: "Kaikki eläimet", value: "kind:animal" }
+            - { label: "Ihminen", value: "person" }
+            - { label: "Ajoneuvo", value: "vehicle" }
+            - { label: "Hirvi", value: "moose" }
+            - { label: "Peura", value: "deer" }
+            - { label: "Kauris", value: "roe_deer" }
+            - { label: "Poro", value: "reindeer" }
+            - { label: "Villisika", value: "wild_boar" }
+            - { label: "Karhu", value: "bear" }
+            - { label: "Susi", value: "wolf" }
+            - { label: "Ilves", value: "lynx" }
+            - { label: "Ahma", value: "wolverine" }
+            - { label: "Kettu", value: "fox" }
+            - { label: "Supikoira", value: "raccoon_dog" }
+            - { label: "Mäyrä", value: "badger" }
+            - { label: "Näätä", value: "marten" }
+            - { label: "Jänis", value: "hare" }
+            - { label: "Koira", value: "dog" }
+            - { label: "Lintu", value: "bird" }
+            - { label: "Kanalintu", value: "gamebird" }
+    vain_varmat:
+      name: Vain varmat lajit
+      description: Jos tämä on päällä, "Mahdollinen hirvi" ei ilmoita.
+      default: false
+      selector:
+        boolean:
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: event
+    event_type: kameraposti_fi_detection
+
+variables:
+  kamerat: !input kamerat
+  lajit: !input lajit
+  vain_varmat: !input vain_varmat
+  havainto: "{{ trigger.event.data }}"
+
+conditions:
+  - "{{ kamerat | count == 0 or havainto.device_id in kamerat }}"
+  - "{{ lajit | count == 0 or havainto.species in lajit or ('kind:' ~ havainto.kind) in lajit }}"
+  - "{{ not vain_varmat or havainto.certain }}"
+
+actions:
+  - device_id: !input puhelin
+    domain: mobile_app
+    type: notify
+    title: "{{ havainto.camera }}"
+    message: "{{ havainto.name }}{% if havainto.certainty is not none %} ({{ havainto.certainty }} %){% endif %}"
+    data:
+      image: "{{ ('/api/image_proxy/' ~ havainto.image_entity) if havainto.image_entity else '' }}"
+      tag: "kameraposti-{{ havainto.photo_id }}-{{ havainto.species }}"
+      group: kameraposti

@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Kameraposti",
+        "description": "Create a pairing code on Kameraposti's [Account page]({account_url}) under Integrations and enter it here. The code works once and is valid for 15 minutes.\n\nThe integration only reads your cameras' data. It sends nothing about your home to Kameraposti.",
+        "data": { "code": "Pairing code" },
+        "data_description": { "code": "For example ABCD-EFGH. Upper and lower case are the same." }
+      },
+      "reauth_confirm": {
+        "title": "Connect to Kameraposti again",
+        "description": "The connection was removed in Kameraposti, or another Home Assistant was connected in its place. Create a new pairing code on Kameraposti's [Account page]({account_url}) and enter it here.",
+        "data": { "code": "Pairing code" },
+        "data_description": { "code": "For example ABCD-EFGH. Upper and lower case are the same." }
+      }
+    },
+    "error": {
+      "invalid_code": "The code is wrong, too old or already used. Create a new code on the Account page.",
+      "cannot_connect": "Kameraposti cannot be reached right now. The same code still works, try again in a moment."
+    },
+    "abort": {
+      "already_configured": "The account is already connected.",
+      "credentials_renewed": "The account was already connected. Its connection was renewed.",
+      "reauth_successful": "The connection to Kameraposti works again.",
+      "wrong_account": "The code belongs to another Kameraposti account. Create the code on the account that is connected here."
+    }
+  },
+  "entity": {
+    "binary_sensor": { "connection": { "name": "Connection" } },
+    "event": {
+      "detection": {
+        "name": "Detection",
+        "state_attributes": {
+          "event_type": { "name": "Detection", "state": { "animal": "Animal", "person": "Person", "vehicle": "Vehicle" } }
+        }
+      }
+    },
+    "image": { "latest_photo": { "name": "Latest photo" } },
+    "sensor": {
+      "last_detection": { "name": "Last detection" },
+      "certainty": { "name": "Certainty" },
+      "last_detection_time": { "name": "Last detection time" }
+    }
+  }
+}

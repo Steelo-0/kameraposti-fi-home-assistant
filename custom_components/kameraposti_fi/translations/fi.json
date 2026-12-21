@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yhdistä Kamerapostiin",
+        "description": "Luo parituskoodi Kamerapostin [Tili-sivulla]({account_url}) kohdassa Integraatiot ja kirjoita se tähän. Koodi toimii kerran ja on voimassa 15 minuuttia.\n\nLisäosa vain lukee kameroidesi tietoja. Se ei lähetä kotisi tietoja Kamerapostiin.",
+        "data": { "code": "Parituskoodi" },
+        "data_description": { "code": "Esimerkiksi ABCD-EFGH. Isoilla ja pienillä kirjaimilla ei ole eroa." }
+      },
+      "reauth_confirm": {
+        "title": "Yhdistä Kamerapostiin uudelleen",
+        "description": "Yhteys on poistettu Kamerapostista tai toinen Home Assistant on yhdistetty sen tilalle. Luo uusi parituskoodi Kamerapostin [Tili-sivulla]({account_url}) ja kirjoita se tähän.",
+        "data": { "code": "Parituskoodi" },
+        "data_description": { "code": "Esimerkiksi ABCD-EFGH. Isoilla ja pienillä kirjaimilla ei ole eroa." }
+      }
+    },
+    "error": {
+      "invalid_code": "Koodi on väärä, vanhentunut tai jo käytetty. Luo uusi koodi Tili-sivulla.",
+      "cannot_connect": "Kamerapostiin ei saada juuri nyt yhteyttä. Sama koodi toimii, yritä hetken kuluttua uudelleen."
+    },
+    "abort": {
+      "already_configured": "Tili on jo yhdistetty.",
+      "credentials_renewed": "Tili oli jo yhdistetty. Sen yhteys uusittiin.",
+      "reauth_successful": "Yhteys Kamerapostiin toimii taas.",
+      "wrong_account": "Koodi on toisen Kameraposti-tilin. Luo koodi samalla tilillä, joka on yhdistetty tähän."
+    }
+  },
+  "entity": {
+    "binary_sensor": { "connection": { "name": "Yhteys" } },
+    "event": {
+      "detection": {
+        "name": "Havainto",
+        "state_attributes": {
+          "event_type": { "name": "Havainto", "state": { "animal": "Eläin", "person": "Ihminen", "vehicle": "Ajoneuvo" } }
+        }
+      }
+    },
+    "image": { "latest_photo": { "name": "Viimeisin kuva" } },
+    "sensor": {
+      "last_detection": { "name": "Viimeisin havainto" },
+      "certainty": { "name": "Varmuus" },
+      "last_detection_time": { "name": "Viimeisin havainto klo" }
+    }
+  }
+}

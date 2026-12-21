@@ -1,0 +1,7 @@
+{
+  "entity": {
+    "event": { "detection": { "default": "mdi:paw", "state_attributes": { "event_type": { "default": "mdi:paw", "state": { "person": "mdi:walk", "vehicle": "mdi:car" } } } } },
+    "image": { "latest_photo": { "default": "mdi:image" } },
+    "sensor": { "last_detection": { "default": "mdi:paw" }, "certainty": { "default": "mdi:percent" } }
+  }
+}
