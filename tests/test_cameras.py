@@ -11,7 +11,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import async_capture_events
 
-from custom_components.kameraposti_fi.const import API_BASE, DOMAIN, EVENT_DETECTION
+from custom_components.kameraposti_fi.const import API_BASE, EVENT_DETECTION
 
 from .conftest import camera, detection, photo
 
@@ -68,13 +68,12 @@ async def test_camera_without_photos_or_detections(hass, account) -> None:
 
 
 async def test_list_adds_renames_and_removes_cameras(hass, account) -> None:
-    devices = dr.async_get(hass)
     await account.list(camera(), camera(17, "Suo"))
     assert hass.states.get("sensor.suo_viimeisin_havainto").state == "Hirvi"
 
     await account.list(camera(name="Riihitie"), at="2026-12-21T10:01:00+00:00")
-    assert devices.async_get_device({(DOMAIN, "16")}).name == "Riihitie"
-    assert devices.async_get_device({(DOMAIN, "17")}) is None
+    assert account.device(16).name == "Riihitie"
+    assert account.device(17) is None
     assert hass.states.get("sensor.suo_viimeisin_havainto") is None
 
     await account.list(camera(name="Riihitie"), camera(17, "Suo"), at="2026-12-21T10:02:00+00:00")
@@ -84,7 +83,7 @@ async def test_list_adds_renames_and_removes_cameras(hass, account) -> None:
 async def test_the_users_own_device_name_is_kept(hass, account) -> None:
     devices = dr.async_get(hass)
     await account.list(camera())
-    device = devices.async_get_device({(DOMAIN, "16")})
+    device = account.device(16)
     devices.async_update_device(device.id, name_by_user="Oma nimi")
     events = async_capture_events(hass, EVENT_DETECTION)
 
@@ -126,7 +125,7 @@ async def test_detection_fires_an_event_an_automation_can_use(hass, account) -> 
     await account.detect(photo_id=101)
 
     assert len(events) == 1
-    device = dr.async_get(hass).async_get_device({(DOMAIN, "16")})
+    device = account.device(16)
     assert events[0].data == {
         "camera_id": 16,
         "camera": "Riihi",
@@ -255,3 +254,11 @@ async def test_every_entity_has_a_translated_name(hass, account, entry) -> None:
     await account.list(camera())
     for item in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
         assert item.translation_key and item.original_name, item.entity_id
+
+
+async def test_uses_nothing_home_assistant_is_about_to_remove(hass, account, caplog) -> None:
+    await account.list(camera())
+    await account.list(camera(name="Uusi"), at="2026-12-21T10:01:00+00:00")
+    await account.detect()
+    assert "Detected that custom integration" not in caplog.text
+    assert "deprecated" not in caplog.text

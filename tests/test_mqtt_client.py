@@ -93,6 +93,7 @@ async def test_waits_longer_after_each_failure(harness) -> None:
     assert harness.delays == [2, 4, 8, 16, 32, 64, 128, 256, RECONNECT_MAX_SECONDS]
     # A connection that stays up starts from the beginning again.
     await harness.answer(0)
+    harness.client._stable_timer.cancel()  # the timer that would call this later
     harness.client._stable()
     harness.pahos[-1].on_disconnect(harness.pahos[-1], None)
     await harness.hass.async_block_till_done(wait_background_tasks=True)

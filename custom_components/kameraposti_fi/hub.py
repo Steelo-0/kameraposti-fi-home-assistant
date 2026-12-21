@@ -119,6 +119,15 @@ class KamerapostiHub:
             if camera_id in old and old[camera_id] != camera:
                 async_dispatcher_send(self.hass, self.signal_camera(camera_id))
 
+    def _devices(self) -> dict[int, dr.DeviceEntry]:
+        """The camera devices of this account by camera number; the account's own device is not a camera."""
+        return {
+            int(value): device
+            for device in dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
+            for domain, value in device.identifiers
+            if domain == DOMAIN and value.isdecimal()
+        }
+
     @callback
     def _sync_devices(self) -> None:
         """Remove cameras that are no longer on the list and follow name changes.
@@ -126,13 +135,7 @@ class KamerapostiHub:
         A name the user gave the device in Home Assistant is kept: only Kameraposti's own name changes.
         """
         registry = dr.async_get(self.hass)
-        for device in dr.async_entries_for_config_entry(registry, self.entry.entry_id):
-            camera_id = next(
-                (int(value) for domain, value in device.identifiers if domain == DOMAIN and value.isdecimal()),
-                None,
-            )
-            if camera_id is None:
-                continue
+        for camera_id, device in self._devices().items():
             if camera_id not in self.cameras:
                 registry.async_update_device(device.id, remove_config_entry_id=self.entry.entry_id)
             elif device.name != (name := self.camera_name(camera_id)):
@@ -161,7 +164,7 @@ class KamerapostiHub:
 
     def _event_data(self, camera_id: int, detection: Detection) -> dict[str, object]:
         """What an automation gets. The device and the photo entity are there so it need not look them up."""
-        device = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, str(camera_id))})
+        device = self._devices().get(camera_id)
         return {
             "camera_id": camera_id,
             "camera": (device.name_by_user if device else None) or self.camera_name(camera_id),

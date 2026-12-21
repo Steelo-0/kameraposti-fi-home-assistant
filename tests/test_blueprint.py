@@ -97,7 +97,7 @@ async def test_notifies_about_everything_by_default(hass, account, notify) -> No
 
 
 async def test_notifies_only_about_the_chosen_species_and_cameras(hass, account, notify) -> None:
-    device = dr.async_get(hass).async_get_device({(DOMAIN, "16")})
+    device = account.device(16)
     sent = await notify(kamerat=[device.id], lajit=["moose"], vain_varmat=True)
     await account.detect(17)
     await account.detect(photo_id=101, **PERSON)

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.kameraposti_fi.const import DOMAIN
@@ -90,6 +91,10 @@ class Account:
     @property
     def client(self) -> FakeClient:
         return self.clients[-1]
+
+    def device(self, camera_id: int) -> dr.DeviceEntry | None:
+        devices = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
+        return next((device for device in devices if (DOMAIN, str(camera_id)) in device.identifiers), None)
 
     async def list(self, *cameras: dict[str, Any], at: str = "2026-12-21T10:00:00+00:00") -> None:
         await self.raw("customers/7/cameras", {"schema_version": 1, "generated_at": at, "cameras": list(cameras)})
