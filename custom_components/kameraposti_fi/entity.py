@@ -48,7 +48,6 @@ class KamerapostiCameraEntity(Entity):
             manufacturer=MANUFACTURER,
             model=CAMERA_MODEL,
             name=hub.camera_name(camera_id),
-            via_device=(DOMAIN, f"account_{hub.account_id}"),
             configuration_url=PHOTOS_URL,
         )
 
