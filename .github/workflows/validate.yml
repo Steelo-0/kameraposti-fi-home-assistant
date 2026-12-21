@@ -35,5 +35,10 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install pytest-homeassistant-custom-component "paho-mqtt>=2.1.0,<3.0.0" ruff
+      # Home Assistant pins its libraries only in its own constraints file, not in the package.
+      - name: Use the library versions Home Assistant ships with
+        run: |
+          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          pip install -c "$constraints" habluetooth bleak bluetooth-adapters bluetooth-auto-recovery bluetooth-data-tools paho-mqtt
       - run: ruff check . && ruff format --check .
       - run: python -m pytest -q
